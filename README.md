@@ -29,7 +29,7 @@ It is an emergency bridge for a fixed list of people, not a general SMS gateway.
 The app signs in with Google and asks for two Gmail permissions: `gmail.send` and `gmail.readonly`. Nothing else.
 
 1. In the [Google Cloud console](https://console.cloud.google.com), create a project inside your organization and enable the **Gmail API**.
-2. Configure the OAuth consent screen with user type **Internal**, and add the two scopes above. An Internal app avoids the 7-day token expiry that **Testing** mode has. Without a Workspace organization, publish the app to production without verification and accept the "unverified app" warning once.
+2. Configure the OAuth consent screen and add the two scopes above. With a Workspace organization, choose user type **Internal**. It avoids both the "unverified app" warning and the 7-day expiry that **Testing** mode has. With a regular Google account, choose **External** and add yourself as a test user. In **Testing** mode Google expires the grant after 7 days, so you tap **Sign in with Google** again about once a week. Until you do, the bridge posts `gmail signed out` on the channel. You can try publishing the app to production without verification, which should remove the expiry and show an "unverified app" warning once, but Google does not always allow it for personal-use apps.
 3. Create an **OAuth client ID** of type **Android**, with package name `com.meshcore.voice` and the SHA-1 of the key you sign the app with. For the debug key, build once (`./gradlew :app:assembleDebug`) and then run:
 
    ```bash

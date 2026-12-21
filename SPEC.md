@@ -197,7 +197,7 @@ Both scopes are restricted. An OAuth client left in **Testing** status issues re
 
 **Decision: Internal user type.** The Voice number's Google account is a Google Workspace account. Create the Google Cloud project inside that organization, set the OAuth consent screen's user type to **Internal**, and enable the Gmail API. This app is for the operator's own use and will not be published to Google Play. Tokens do not expire on a 7-day clock, and there is no unverified-app warning.
 
-If sign-in is blocked, check the Workspace admin console under Security, API controls, and mark this OAuth client as trusted. If the Voice number turns out to be on a separate personal Gmail account, Internal is not available. In that case publish the client to production without verification and click through the unverified-app warning once. The 100-user cap does not matter for a single operator.
+If sign-in is blocked, check the Workspace admin console under Security, API controls, and mark this OAuth client as trusted. If the Voice number is on a regular Google account, Internal is not available and the consent type must be External. In Testing status the grant expires after 7 days, so the operator re-signs in about weekly, and the sign-in-expiry path above handles it. Publishing the client to production without verification should remove that expiry and shows an unverified-app warning once, but Google does not always enable the Publish button for personal-use apps, and this has not been tested here. Only the Workspace (Internal) path has been tested.
 
 The Android OAuth client needs the app's package name (`com.meshcore.voice`) and the SHA-1 of the signing key. The debug key is fine for this app.
 
