@@ -237,6 +237,7 @@ Editing contacts, the channel secret, the heartbeat, and the text limits is disa
 * The main screen leads with one status headline in a colored card (green when running, amber when something needs attention, red for a real fault, gray when off) and the main action beneath it. Connections and Activity follow, one row each, with the fields listed under "The main screen shows" below.
 * Status is never conveyed by color alone: every indicator sits beside a word. Text and background pairs meet WCAG AA contrast (4.5:1) in both themes. Touch targets are at least 48dp.
 * The settings screen groups related fields in cards, shows validation errors on the field that has the problem, and keeps Save visible below the scrolling area. Screens clear the status bar, the navigation bar and the keyboard (Android 15 draws apps edge to edge).
+* The System / Light / Dark choice takes effect the moment it is tapped, without waiting for Save. Because Android restarts the screen when the theme changes, unsaved contact edits are held in memory (a ViewModel, never saved state) and the scroll position is kept.
 * The app has an adaptive launcher icon (with a themed variant for Android 13 and later) and a notification icon.
 
 ### Heartbeat and restart notice

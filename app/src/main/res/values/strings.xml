@@ -29,6 +29,7 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="appearance_helper">Changes right away. System follows your phone’s light or dark setting.</string>
     <string name="save">Save</string>
     <string name="back">Back</string>
     <string name="edit">Edit</string>

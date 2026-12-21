@@ -8,6 +8,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -23,6 +25,14 @@ import com.meshcore.voice.gmail.PlayAuthTokenSource
 import com.meshcore.voice.gmail.ReplyAddress
 import com.meshcore.voice.service.BridgeHost
 import com.meshcore.voice.store.AppStore
+
+/**
+ * Unsaved contact edits. A ViewModel lives in memory only, so it survives the restart a theme change
+ * causes without writing reply addresses into saved state.
+ */
+class SettingsDraft : ViewModel() {
+    var contacts: MutableList<Contact>? = null
+}
 
 /**
  * Edits the channel, the text limits, the heartbeat, the contacts, and the look of the app. Nothing is
@@ -68,7 +78,9 @@ class SettingsActivity : AppCompatActivity() {
         saveButton = findViewById(R.id.saveButton)
 
         val s = store.get()
-        draftContacts = s.contacts.toMutableList()
+        val draft = ViewModelProvider(this)[SettingsDraft::class.java]
+        if (draft.contacts == null) draft.contacts = s.contacts.toMutableList()
+        draftContacts = draft.contacts!!
         channelName.setText(s.channelName)
         channelSecretLayout.helperText = if (s.channelSecretHex.isEmpty()) getString(R.string.channel_secret_helper)
         else "A secret is saved. Leave this blank to keep it, or type a new 32-character one."
@@ -83,6 +95,20 @@ class SettingsActivity : AppCompatActivity() {
                 else -> R.id.themeSystem
             },
         )
+
+        // Applied the moment it is chosen, so the screen answers the tap. It does not wait for Save.
+        themeToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val mode = when (checkedId) {
+                R.id.themeLight -> AppCompatDelegate.MODE_NIGHT_NO
+                R.id.themeDark -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
+            if (mode != ThemePrefs.load(this)) {
+                ThemePrefs.save(this, mode)
+                AppCompatDelegate.setDefaultNightMode(mode) // restarts the screens in the new theme
+            }
+        }
 
         findViewById<MaterialButton>(R.id.addContact).setOnClickListener { editContact(null) }
         saveButton.setOnClickListener { save() }
@@ -256,15 +282,6 @@ class SettingsActivity : AppCompatActivity() {
             if (channelChanged) rt.restartLink()
         }
 
-        val mode = when (themeToggle.checkedButtonId) {
-            R.id.themeLight -> AppCompatDelegate.MODE_NIGHT_NO
-            R.id.themeDark -> AppCompatDelegate.MODE_NIGHT_YES
-            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        if (mode != ThemePrefs.load(this)) {
-            ThemePrefs.save(this, mode)
-            AppCompatDelegate.setDefaultNightMode(mode) // the screen underneath restyles itself
-        }
         setResult(Activity.RESULT_OK)
         finish()
     }
