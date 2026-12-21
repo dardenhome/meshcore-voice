@@ -13,6 +13,14 @@ It is an emergency bridge for a fixed list of people, not a general SMS gateway.
 
 > This is a personal-use project, shared as is. It is not published on Google Play and is not affiliated with MeshCore or Google. Google Voice may restrict numbers that send texts in bursts, so read [Limits](#limits-and-things-to-know) before relying on it.
 
+## The hardware
+
+<p align="center">
+  <img src="docs/hardware.jpg" width="440" alt="A MeshCore radio with an antenna, connected by a USB-C cable to an Android phone that shows the app's status screen with the bridge running.">
+</p>
+
+<sub>A MeshCore radio plugged straight into the phone that runs the bridge. Private details on the phone screen are blacked out.</sub>
+
 ## Screenshots
 
 <p align="center">
