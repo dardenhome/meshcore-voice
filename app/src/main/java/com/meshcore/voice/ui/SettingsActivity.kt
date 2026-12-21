@@ -1,15 +1,21 @@
 package com.meshcore.voice.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.os.Bundle
-import android.text.InputType
-import android.widget.Button
-import android.widget.EditText
+import android.view.View
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.meshcore.voice.R
 import com.meshcore.voice.bridge.Contact
 import com.meshcore.voice.bridge.ContactNames
 import com.meshcore.voice.gmail.GmailRestClient
@@ -19,120 +25,124 @@ import com.meshcore.voice.service.BridgeHost
 import com.meshcore.voice.store.AppStore
 
 /**
- * Edits the channel, the heartbeat, the text limits and the contacts. Nothing is applied until Save, so
- * a half-finished edit never reaches the radio or the contact table.
+ * Edits the channel, the text limits, the heartbeat, the contacts, and the look of the app. Nothing is
+ * applied until Save, so a half-finished edit never reaches the radio or the contact table.
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : AppCompatActivity() {
     private val store get() = BridgeHost.runtime?.store ?: AppStore.of(this)
 
-    private lateinit var channelName: EditText
-    private lateinit var channelSecret: EditText
-    private lateinit var perContact: EditText
-    private lateinit var total: EditText
-    private lateinit var heartbeat: EditText
+    private lateinit var channelNameLayout: TextInputLayout
+    private lateinit var channelSecretLayout: TextInputLayout
+    private lateinit var perContactLayout: TextInputLayout
+    private lateinit var totalLayout: TextInputLayout
+    private lateinit var heartbeatLayout: TextInputLayout
+    private lateinit var channelName: TextInputEditText
+    private lateinit var channelSecret: TextInputEditText
+    private lateinit var perContact: TextInputEditText
+    private lateinit var total: TextInputEditText
+    private lateinit var heartbeat: TextInputEditText
     private lateinit var contactsBox: LinearLayout
+    private lateinit var themeToggle: MaterialButtonToggleGroup
+    private lateinit var saveButton: MaterialButton
     private var draftContacts = mutableListOf<Contact>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        findViewById<View>(R.id.root).fitSystemBars()
+        applySystemBarAppearance()
+        findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+
+        channelNameLayout = findViewById(R.id.channelNameLayout)
+        channelSecretLayout = findViewById(R.id.channelSecretLayout)
+        perContactLayout = findViewById(R.id.perContactLayout)
+        totalLayout = findViewById(R.id.totalLayout)
+        heartbeatLayout = findViewById(R.id.heartbeatLayout)
+        channelName = findViewById(R.id.channelName)
+        channelSecret = findViewById(R.id.channelSecret)
+        perContact = findViewById(R.id.perContact)
+        total = findViewById(R.id.total)
+        heartbeat = findViewById(R.id.heartbeat)
+        contactsBox = findViewById(R.id.contactsBox)
+        themeToggle = findViewById(R.id.themeToggle)
+        saveButton = findViewById(R.id.saveButton)
+
         val s = store.get()
         draftContacts = s.contacts.toMutableList()
-        val pad = dp(16)
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
+        channelName.setText(s.channelName)
+        channelSecretLayout.helperText = if (s.channelSecretHex.isEmpty()) getString(R.string.channel_secret_helper)
+        else "A secret is saved. Leave this blank to keep it, or type a new 32-character one."
+        perContact.setText(s.smsPerContactPerHour.toString())
+        total.setText(s.smsTotalPerHour.toString())
+        heartbeat.setText(s.heartbeatHours.toString())
 
-        fun label(t: String) = TextView(this).apply { text = t; textSize = 16f; setPadding(0, dp(14), 0, dp(2)) }
-        fun hint(t: String) = TextView(this).apply { text = t; textSize = 12f }
+        themeToggle.check(
+            when (ThemePrefs.load(this)) {
+                AppCompatDelegate.MODE_NIGHT_NO -> R.id.themeLight
+                AppCompatDelegate.MODE_NIGHT_YES -> R.id.themeDark
+                else -> R.id.themeSystem
+            },
+        )
 
-        col.addView(TextView(this).apply { text = "Settings"; textSize = 24f })
-
-        col.addView(label("Private channel name"))
-        channelName = EditText(this).apply { setText(s.channelName); setSingleLine() }
-        col.addView(channelName)
-
-        col.addView(label("Channel secret (32 hex characters)"))
-        channelSecret = EditText(this).apply {
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            this.hint = if (s.channelSecretHex.isEmpty()) "not set" else "saved. Leave blank to keep it"
-        }
-        col.addView(channelSecret)
-        col.addView(hint("Same secret as the field companions. Stored encrypted on this phone only."))
-
-        col.addView(label("Heartbeat every N hours (0 = off)"))
-        heartbeat = EditText(this).apply { setText(s.heartbeatHours.toString()); inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine() }
-        col.addView(heartbeat)
-
-        col.addView(label("Text limits (per rolling hour)"))
-        perContact = EditText(this).apply { setText(s.smsPerContactPerHour.toString()); inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine(); this.hint = "per contact" }
-        total = EditText(this).apply { setText(s.smsTotalPerHour.toString()); inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine(); this.hint = "all contacts together" }
-        col.addView(TextView(this).apply { text = "Per contact"; textSize = 12f })
-        col.addView(perContact)
-        col.addView(TextView(this).apply { text = "All contacts together"; textSize = 12f })
-        col.addView(total)
-        col.addView(hint("Over the limit the bridge answers \"limit\" and sends nothing. Google publishes no cap for Voice texts, but it blocks bursts and may suspend a number that looks like spam. Gmail itself allows about 2,000 messages a day on Workspace."))
-
-        col.addView(label("Contacts"))
-        contactsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(contactsBox)
-        col.addView(Button(this).apply { text = "Add contact"; setOnClickListener { editContact(null) } })
-        col.addView(hint("A contact's reply address comes from a text Gmail already received from them (see README)."))
-
-        // The Save button sits below the scrolling area, so it stays visible however many contacts there are.
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(ScrollView(this@SettingsActivity).apply { addView(col) },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(Button(this@SettingsActivity).apply {
-                text = "Save"
-                setOnClickListener { save() }
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { setMargins(pad, dp(4), pad, dp(8)) })
-        }
-        setContentView(root)
-        root.fitSystemBars()
+        findViewById<MaterialButton>(R.id.addContact).setOnClickListener { editContact(null) }
+        saveButton.setOnClickListener { save() }
         renderContacts()
+    }
+
+    private fun message(text: String) {
+        Snackbar.make(findViewById(R.id.root), text, Snackbar.LENGTH_LONG).setAnchorView(saveButton).show()
+    }
+
+    private fun renderContacts() {
+        contactsBox.removeAllViews()
+        if (draftContacts.isEmpty()) {
+            contactsBox.addView(
+                TextView(this).apply {
+                    text = "No contacts yet. Add the people the mesh may text."
+                    textSize = 14f
+                    setTextColor(com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                    setPadding(dp(20), dp(20), dp(20), dp(12))
+                },
+            )
+            return
+        }
+        for (c in draftContacts) {
+            val row = layoutInflater.inflate(R.layout.item_contact, contactsBox, false)
+            row.findViewById<TextView>(R.id.avatar).text = c.name.take(1).uppercase()
+            row.findViewById<TextView>(R.id.contactName).text = c.name
+            row.findViewById<TextView>(R.id.contactPhone).text = "…${c.phone.takeLast(4)}"
+            row.findViewById<MaterialButton>(R.id.editContact).setOnClickListener { editContact(c) }
+            row.findViewById<MaterialButton>(R.id.deleteContact).setOnClickListener { confirmDelete(c) }
+            contactsBox.addView(row)
+        }
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun renderContacts() {
-        contactsBox.removeAllViews()
-        if (draftContacts.isEmpty()) contactsBox.addView(TextView(this).apply { text = "(none)" })
-        for (c in draftContacts) {
-            contactsBox.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                addView(TextView(this@SettingsActivity).apply {
-                    text = "${c.name}  …${c.phone.takeLast(4)}"
-                    textSize = 16f
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                })
-                addView(Button(this@SettingsActivity).apply { text = "Edit"; setOnClickListener { editContact(c) } })
-                addView(Button(this@SettingsActivity).apply { text = "Delete"; setOnClickListener { confirmDelete(c) } })
-            })
-        }
-    }
-
     private fun confirmDelete(c: Contact) {
-        AlertDialog.Builder(this)
-            .setMessage("Delete ${c.name}? This stops texts in both directions for them once you Save.")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete ${c.name}?")
+            .setMessage("This stops texts in both directions for them once you Save.")
             .setPositiveButton("Delete") { _, _ -> draftContacts.remove(c); renderContacts() }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
     private fun editContact(existing: Contact?) {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
-        val name = EditText(this).apply { hint = "name (letters, digits, hyphens)"; setText(existing?.name ?: ""); setSingleLine() }
-        val addr = EditText(this).apply {
-            hint = if (existing == null) "reply address, pasted" else "new reply address (blank keeps the saved one)"
-            setSingleLine()
-        }
+        val view = layoutInflater.inflate(R.layout.dialog_contact, null)
+        val nameLayout = view.findViewById<TextInputLayout>(R.id.contactNameLayout)
+        val nameInput = view.findViewById<TextInputEditText>(R.id.contactNameInput)
+        val addrLayout = view.findViewById<TextInputLayout>(R.id.contactAddressLayout)
+        val addrInput = view.findViewById<TextInputEditText>(R.id.contactAddressInput)
+        val pick = view.findViewById<MaterialButton>(R.id.pickRecent)
+        val pickedLabel = view.findViewById<TextView>(R.id.pickedLabel)
+        nameInput.setText(existing?.name ?: "")
+        if (existing != null) addrLayout.hint = "New reply address (blank keeps the saved one)"
         var picked: ReplyAddress? = null
-        val pickedLabel = TextView(this).apply { textSize = 13f }
-        val pick = Button(this).apply { text = "Choose from recent texts" }
+
         pick.setOnClickListener {
             val email = store.get().gmailAccount
-            if (email.isEmpty()) return@setOnClickListener toast("sign in with Google first")
+            if (email.isEmpty()) return@setOnClickListener message("Sign in with Google first")
             pick.isEnabled = false
             pick.text = "Reading recent texts…"
             Thread {
@@ -141,80 +151,97 @@ class SettingsActivity : Activity() {
                 }
                 runOnUiThread {
                     pick.isEnabled = true
-                    pick.text = "Choose from recent texts"
-                    result.onFailure { toast("could not read Gmail: ${it.message}") }
+                    pick.text = getString(R.string.choose_recent)
+                    result.onFailure { message("Could not read Gmail: ${it.message}") }
                     result.onSuccess { senders ->
-                        if (senders.isEmpty()) return@onSuccess toast("no texts from another phone in the last 2 weeks. Text the Voice number from their phone first")
+                        if (senders.isEmpty()) {
+                            return@onSuccess message("No texts from another phone in the last 2 weeks. Ask them to text the Voice number first")
+                        }
                         val labels = senders.map { "${it.displayName.ifEmpty { "(no name)" }}  …${it.address.theirNumber.takeLast(4)}" }.toTypedArray()
-                        AlertDialog.Builder(this)
+                        MaterialAlertDialogBuilder(this)
                             .setTitle("Who is this?")
                             .setItems(labels) { _, i ->
                                 picked = senders[i].address
                                 pickedLabel.text = "Using ${labels[i]}"
-                                addr.setText("")
-                                addr.isEnabled = false
+                                pickedLabel.visibility = View.VISIBLE
+                                addrInput.setText("")
+                                addrLayout.isEnabled = false
+                                addrLayout.error = null
                             }
                             .show()
                     }
                 }
             }.start()
         }
-        box.addView(name)
-        box.addView(pick)
-        box.addView(pickedLabel)
-        box.addView(addr)
-        box.addView(TextView(this).apply {
-            text = "The address looks like number.number.token@txt.voice.google.com. It is a secret. It is never shown again."
-            textSize = 12f
-        })
-        AlertDialog.Builder(this)
+
+        val dialog: AlertDialog = MaterialAlertDialogBuilder(this)
             .setTitle(if (existing == null) "Add contact" else "Edit ${existing.name}")
-            .setView(box)
-            .setPositiveButton("OK") { _, _ ->
-                val n = ContactNames.normalize(name.text.toString())
-                ContactNames.validate(n)?.let { return@setPositiveButton toast(it) }
-                if (draftContacts.any { it.name == n && it !== existing }) return@setPositiveButton toast("there is already a contact named $n")
-                val text = addr.text.toString().trim()
+            .setView(view)
+            .setPositiveButton("OK", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                nameLayout.error = null
+                addrLayout.error = null
+                val n = ContactNames.normalize(nameInput.text.toString())
+                ContactNames.validate(n)?.let { nameLayout.error = it; return@setOnClickListener }
+                if (draftContacts.any { it.name == n && it !== existing }) {
+                    nameLayout.error = "There is already a contact named $n"
+                    return@setOnClickListener
+                }
+                val text = addrInput.text.toString().trim()
                 val parsed: ReplyAddress? = when {
                     picked != null -> picked
                     text.isEmpty() && existing != null -> existing.replyAddress
                     else -> ReplyAddress.parseFromHeader(text)
                 }
-                if (parsed == null) return@setPositiveButton toast("that is not a Google Voice text address")
+                if (parsed == null) {
+                    if (text.isEmpty()) message("Choose them from recent texts, or paste a reply address")
+                    else addrLayout.error = "That is not a Google Voice text address"
+                    return@setOnClickListener
+                }
                 if (parsed.voiceNumber == parsed.theirNumber) {
-                    return@setPositiveButton toast("this address texts the Voice number itself. Use one from a different phone")
+                    message("That address texts the Voice number itself. Use one from a different phone")
+                    return@setOnClickListener
                 }
                 if (draftContacts.any { it.name != n && ReplyAddress.samePhone(it.phone, parsed.theirNumber) && it !== existing }) {
-                    return@setPositiveButton toast("another contact already has that phone number")
+                    message("Another contact already has that phone number")
+                    return@setOnClickListener
                 }
                 val row = Contact(n, parsed.theirNumber, parsed, existing?.lastVerifiedAt)
                 val at = draftContacts.indexOfFirst { it === existing }
                 if (at >= 0) draftContacts[at] = row else draftContacts += row
                 renderContacts()
+                dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+        dialog.show()
     }
 
-    private fun toast(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
+    private fun fail(layout: TextInputLayout, text: String) {
+        layout.error = text
+        layout.editText?.requestFocus()
+    }
 
     private fun save() {
+        listOf(channelNameLayout, channelSecretLayout, perContactLayout, totalLayout, heartbeatLayout).forEach { it.error = null }
         val old = store.get()
         val name = channelName.text.toString().trim()
         val secretText = channelSecret.text.toString().trim().lowercase()
         val secret = secretText.ifEmpty { old.channelSecretHex }
         if (name.isNotEmpty() || secret.isNotEmpty()) {
-            if (name.isEmpty()) return toast("enter the channel name")
-            if (name.toByteArray().size > 32) return toast("channel name is over 32 bytes")
-            if (!Regex("[0-9a-f]{32}").matches(secret)) return toast("the secret must be exactly 32 hex characters")
-            if (secret == "0".repeat(32)) return toast("an all-zero secret is not private")
+            if (name.isEmpty()) return fail(channelNameLayout, "Enter the channel name")
+            if (name.toByteArray().size > 32) return fail(channelNameLayout, "The name is over 32 bytes")
+            if (!Regex("[0-9a-f]{32}").matches(secret)) return fail(channelSecretLayout, "The secret must be exactly 32 hex characters")
+            if (secret == "0".repeat(32)) return fail(channelSecretLayout, "An all-zero secret is not private")
         }
         val per = perContact.text.toString().toIntOrNull()
         val tot = total.text.toString().toIntOrNull()
-        if (per == null || per < 1 || per > 500) return toast("per-contact limit must be 1 to 500")
-        if (tot == null || tot < 1 || tot > 1000) return toast("total limit must be 1 to 1000")
+        if (per == null || per < 1 || per > 500) return fail(perContactLayout, "Enter 1 to 500")
+        if (tot == null || tot < 1 || tot > 1000) return fail(totalLayout, "Enter 1 to 1000")
         val hours = heartbeat.text.toString().toIntOrNull()
-        if (hours == null || hours < 0 || hours > 168) return toast("heartbeat must be 0 to 168 hours")
+        if (hours == null || hours < 0 || hours > 168) return fail(heartbeatLayout, "Enter 0 to 168")
 
         val channelChanged = name != old.channelName || secret != old.channelSecretHex
         store.update {
@@ -228,8 +255,17 @@ class SettingsActivity : Activity() {
             rt.applyConfig()
             if (channelChanged) rt.restartLink()
         }
-        toast("Saved")
+
+        val mode = when (themeToggle.checkedButtonId) {
+            R.id.themeLight -> AppCompatDelegate.MODE_NIGHT_NO
+            R.id.themeDark -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        if (mode != ThemePrefs.load(this)) {
+            ThemePrefs.save(this, mode)
+            AppCompatDelegate.setDefaultNightMode(mode) // the screen underneath restyles itself
+        }
+        setResult(Activity.RESULT_OK)
         finish()
     }
-
 }

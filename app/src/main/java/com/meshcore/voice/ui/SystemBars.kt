@@ -1,8 +1,11 @@
 package com.meshcore.voice.ui
 
+import android.app.Activity
+import android.content.res.Configuration
 import android.os.Build
 import android.view.View
 import android.view.WindowInsets
+import androidx.core.view.WindowCompat
 
 /**
  * Pads this view so its content clears the status bar, the navigation bar, display cutouts, and the
@@ -40,4 +43,12 @@ fun View.fitSystemBars() {
         insets
     }
     requestApplyInsets()
+}
+
+/** Dark icons on a light screen and light icons on a dark one, for the status and navigation bars. */
+fun Activity.applySystemBarAppearance() {
+    val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = !night
+    controller.isAppearanceLightNavigationBars = !night
 }

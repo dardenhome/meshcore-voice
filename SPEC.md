@@ -231,6 +231,14 @@ The main screen shows:
 
 Editing contacts, the channel secret, the heartbeat, and the text limits is disabled while a form is half-saved. Saving writes the encrypted store, then applies the channel to the radio if the bridge is on.
 
+### Look and feel
+
+* Material 3, with a light theme and a dark theme. The app follows the system setting unless the operator chooses Light or Dark in Settings. The two palettes are defined side by side in the color resources.
+* The main screen leads with one status headline in a colored card (green when running, amber when something needs attention, red for a real fault, gray when off) and the main action beneath it. Connections and Activity follow, one row each, with the fields listed under "The main screen shows" below.
+* Status is never conveyed by color alone: every indicator sits beside a word. Text and background pairs meet WCAG AA contrast (4.5:1) in both themes. Touch targets are at least 48dp.
+* The settings screen groups related fields in cards, shows validation errors on the field that has the problem, and keeps Save visible below the scrolling area. Screens clear the status bar, the navigation bar and the keyboard (Android 15 draws apps edge to edge).
+* The app has an adaptive launcher icon (with a themed variant for Android 13 and later) and a notification icon.
+
 ### Heartbeat and restart notice
 
 The Known limit below says a dead bridge is silent. Make it audible:

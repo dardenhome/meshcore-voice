@@ -59,6 +59,7 @@ The radio settings the bridge insists on are in `core/src/main/kotlin/com/meshco
    - **Channel name and secret.** The secret is 32 hex characters, for example from `openssl rand -hex 16`. Put the same private channel on every field radio. Use a channel dedicated to the bridge.
    - **Contacts.** Have each person text your Voice number once from their phone. Then tap **Add contact → Choose from recent texts** and pick them. The app copies their reply address from that email, so you never handle it. Names are lowercase letters, digits and hyphens, and `help`, `status`, `inbox` and `test` are reserved.
    - **Text limits and heartbeat.** See below.
+   - **Appearance.** Follows your phone's light or dark setting, or choose one.
 4. Tap **Turn bridge on**, and accept the battery-optimization prompt so Android doesn't stop it.
 
 After the phone restarts, unlock it once so the bridge can start. Its settings are encrypted and unreadable before the first unlock.

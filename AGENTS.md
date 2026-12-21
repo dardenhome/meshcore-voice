@@ -65,6 +65,18 @@ scripts/dev-adb.sh inject <from-address> "<body>"   # fake inbound Voice text
 
 Typical loop: `./gradlew :app:installDebug`, `dev-provision.sh`, `dev-adb.sh start`, `dev-adb.sh state`, run `fieldsim` on the Mac, read `dev-adb.sh logs`.
 
+## UI and design system
+
+The app uses Material 3 (`com.google.android.material`) with plain XML layouts and `AppCompatActivity`.
+
+- **Theme and colors:** `res/values/themes.xml`, `res/values/colors.xml`, and the dark overrides in `res/values-night/colors.xml` (same color names). Never hard-code a color in a layout or in code: use `?attr/colorX` or `@color/...`, so both themes stay in step. Status colors are `status_ok`, `status_warn`, `error` and `status_idle`, each with a `*_container` pair.
+- **Screens:** `activity_main.xml` (status headline, then Connections and Activity cards, rows from `row_status.xml`) and `activity_settings.xml` (grouped cards, Save pinned below the scrolling area). Contacts use `item_contact.xml` and `dialog_contact.xml`.
+- **Light and dark:** follows the system by default. The operator can force one in Settings. The choice is stored in plain preferences by `ThemePrefs`, applied in `MeshcoreVoiceApp`.
+- **Edge to edge:** Android 15 draws apps behind the system bars. `View.fitSystemBars()` (in `SystemBars.kt`) pads a screen's root for the bars and the keyboard. Call it on every new screen's root.
+- **Rules of the design:** status is never shown by color alone (a word always sits beside the dot); touch targets are at least 48dp; text pairs meet WCAG AA contrast (4.5:1) in both themes; one primary action per screen.
+- **Checking changes on a phone:** `adb shell cmd uimode night yes|no` flips dark mode, `adb exec-out screencap -p > shot.png` takes a screenshot, and `adb shell uiautomator dump` lists on-screen text and bounds. Screenshots of a real phone show real data: keep them out of the repo.
+- **A debug build on a real phone** replaces the release build and starts with a fake Gmail. Reinstall the release build (`adb install -r app/build/outputs/apk/release/app-release.apk`) when you are done.
+
 ## Rules that matter
 
 - **Never commit or log secrets.** No channel secrets, reply addresses (they contain a token), OAuth tokens, real phone numbers, keystores, or `*.local.properties`. Logs show contact names and the last four digits only. Tests use fake numbers (`1555…`) and fake tokens.

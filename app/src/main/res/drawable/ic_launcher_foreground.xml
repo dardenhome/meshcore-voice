@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speech bubble (the text) holding a broadcast symbol (the radio). Kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M38,30 H70 A8,8 0 0 1 78,38 V60 A8,8 0 0 1 70,68 H50 L38,79 V68 A8,8 0 0 1 30,60 V38 A8,8 0 0 1 38,30 Z" />
+    <path android:fillColor="@color/brand_glyph"
+        android:pathData="M45.5,59 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path android:strokeColor="@color/brand_glyph" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M45.5,49.6 A9.4,9.4 0 0 1 54.9,59" />
+    <path android:strokeColor="@color/brand_glyph" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M45.5,41.4 A17.6,17.6 0 0 1 63.1,59" />
+</vector>

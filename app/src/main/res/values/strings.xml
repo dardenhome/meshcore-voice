@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MeshCore Voice</string>
+    <string name="tagline">Mesh radio to SMS bridge</string>
+
+    <string name="section_connections">CONNECTIONS</string>
+    <string name="section_activity">ACTIVITY</string>
+    <string name="turn_on">Turn bridge on</string>
+    <string name="turn_off">Turn bridge off</string>
+    <string name="settings">Settings</string>
+    <string name="voice_notice">Texting needs “Forward messages to email” turned on in Google Voice settings. Sending and receiving both depend on it.</string>
+
+    <string name="section_radio_channel">RADIO CHANNEL</string>
+    <string name="section_texting">TEXTING</string>
+    <string name="section_contacts">CONTACTS</string>
+    <string name="section_appearance">APPEARANCE</string>
+    <string name="channel_name">Channel name</string>
+    <string name="channel_secret">Channel secret</string>
+    <string name="channel_secret_helper">32 hex characters. Use the same secret on every field radio.</string>
+    <string name="per_contact">Texts per contact</string>
+    <string name="total_limit">Texts in total</string>
+    <string name="per_hour">per hour</string>
+    <string name="limits_helper">Over the limit the bridge answers “limit” and sends nothing. Google publishes no daily cap for Voice texts, but it blocks bursts and can suspend a number that looks like spam.</string>
+    <string name="heartbeat">Heartbeat</string>
+    <string name="heartbeat_helper">Posts “bridge ok” on the channel at this interval so the field can tell it is alive. 0 turns it off.</string>
+    <string name="hours">hours</string>
+    <string name="add_contact">Add contact</string>
+    <string name="contacts_helper">A contact’s reply address comes from a text Gmail already received from them. Ask them to text your Voice number first.</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+
+    <string name="contact_name">Name</string>
+    <string name="contact_name_helper">Letters, digits and hyphens</string>
+    <string name="choose_recent">Choose from recent texts</string>
+    <string name="contact_address">Reply address</string>
+    <string name="contact_address_helper">Optional. Pasting one is only needed if the list above doesn’t show them.</string>
+</resources>
