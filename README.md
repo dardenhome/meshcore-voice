@@ -13,6 +13,17 @@ It is an emergency bridge for a fixed list of people, not a general SMS gateway.
 
 > This is a personal-use project, shared as is. It is not published on Google Play and is not affiliated with MeshCore or Google. Google Voice may restrict numbers that send texts in bursts, so read [Limits](#limits-and-things-to-know) before relying on it.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/main-light.png" width="230" alt="Main screen in the light theme. A green card says the bridge is running. Below it are the radio, radio settings, channel, Gmail and contacts, each with a status dot and a label.">
+  <img src="docs/screenshots/main-dark.png" width="230" alt="The same main screen in the dark theme.">
+  <img src="docs/screenshots/settings-light.png" width="230" alt="Settings in the light theme: channel name and secret, and the text limits and heartbeat, with a Save button pinned at the bottom.">
+  <img src="docs/screenshots/settings-dark.png" width="230" alt="Settings in the dark theme: the contact list, the Add contact button, and the System, Light and Dark choice.">
+</p>
+
+<sub>Taken from the demo build, which uses made-up data and a simulated radio.</sub>
+
 ## What you need
 
 - An Android phone (8.0 or newer) with USB host support, left plugged into power and Wi-Fi.

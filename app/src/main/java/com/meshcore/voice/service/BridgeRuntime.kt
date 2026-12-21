@@ -191,6 +191,7 @@ class BridgeRuntime(private val context: Context, val store: AppStore) {
         usb.deviceList.values.firstOrNull { UsbSerialProber.getDefaultProber().probeDevice(it) != null }
 
     private fun openRadio(): Transport? {
+        RadioOverride.factory?.let { return it() }
         val device = findRadio() ?: return null
         if (!usb.hasPermission(device)) {
             val now = System.currentTimeMillis()

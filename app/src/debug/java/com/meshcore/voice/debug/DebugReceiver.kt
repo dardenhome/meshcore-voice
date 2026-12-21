@@ -17,7 +17,7 @@ import java.io.File
 /**
  * Debug-build hooks for driving the app from adb:
  *   adb shell am broadcast -n com.meshcore.voice/.debug.DebugReceiver -a com.meshcore.voice.debug.<ACTION> [--es key value]
- * Actions: PROVISION, BRIDGE (state on|off), GMAIL_MODE (mode), INJECT_MAIL (from, body), DUMP_STATE, DUMP_LAST_VOICE.
+ * Actions: PROVISION, BRIDGE (state on|off), GMAIL_MODE (mode), INJECT_MAIL (from, body), HEAR (demo only), DUMP_STATE, DUMP_LAST_VOICE.
  * This class does not exist in a release build.
  */
 class DebugReceiver : BroadcastReceiver() {
@@ -41,6 +41,11 @@ class DebugReceiver : BroadcastReceiver() {
                             pending.finish()
                         }
                     }.start()
+                }
+                "HEAR" -> {
+                    // Demo build only: a message arrives on the simulated radio's channel.
+                    val radio = DemoRadio.current ?: error("no demo radio")
+                    radio.hear(intent.getIntExtra("slot", 1), intent.getStringExtra("text") ?: error("missing text"), System.currentTimeMillis() / 1000)
                 }
                 "DUMP_STATE" -> mcvLog(BridgeHost.runtime?.dumpState() ?: "state running=false")
                 else -> mcvLog("debug: unknown action $action")
@@ -73,6 +78,7 @@ class DebugReceiver : BroadcastReceiver() {
                 channelName = j.optString("channelName", it.channelName),
                 channelSecretHex = j.optString("channelSecretHex", it.channelSecretHex),
                 contacts = contacts,
+                gmailAccount = j.optString("gmailAccount", it.gmailAccount),
                 heartbeatHours = j.optInt("heartbeatHours", it.heartbeatHours),
                 smsPerContactPerHour = j.optInt("smsPerContactPerHour", it.smsPerContactPerHour),
                 smsTotalPerHour = j.optInt("smsTotalPerHour", it.smsTotalPerHour),

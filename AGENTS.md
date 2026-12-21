@@ -78,6 +78,18 @@ The app uses Material 3 (`com.google.android.material`) with plain XML layouts a
 - **Checking changes on a phone:** `adb shell cmd uimode night yes|no` flips dark mode, `adb exec-out screencap -p > shot.png` takes a screenshot, and `adb shell uiautomator dump` lists on-screen text and bounds. Screenshots of a real phone show real data: keep them out of the repo.
 - **A debug build on a real phone** replaces the release build and starts with a fake Gmail. Reinstall the release build (`adb install -r app/build/outputs/apk/release/app-release.apk`) when you are done.
 
+## Demo build and screenshots
+
+`./gradlew :app:installDebug -Pdemo` installs the debug app as a **separate app** (`com.meshcore.voice.demo`) next to the real one. It runs against a simulated radio (`DemoRadio`, debug sources only) with a fake Gmail, so it can be run and photographed without any hardware, real accounts, or real data, and it never touches the real app's store. The real app is not affected. A release build contains none of this.
+
+To redo the README screenshots after a UI change:
+
+1. Install the demo build, open it once, and allow the notification prompt.
+2. Provision fake data: push a `provision.json` to `/sdcard/Android/data/com.meshcore.voice.demo/files/` (channel name, a random 32-hex secret, `gmailAccount` such as `you@example.com`, and contacts with `1555…` numbers and fake tokens), then broadcast `PROVISION`. Use `PKG=com.meshcore.voice.demo scripts/dev-adb.sh start`.
+3. Give the Activity card some content: `dev-adb.sh inject <fake-address> "<text>"` for an inbound text, and the debug `HEAR` action (`--es text 'field: mom need help'`) for a mesh command.
+4. `adb shell cmd uimode night yes|no` for each theme, and `adb exec-out screencap -p`. Crop off the status and navigation bars (`sips -c 2160 1040 --cropOffset 100 20`), shrink to about 520px wide, and **strip all PNG metadata** (the screenshot tool embeds EXIF and XMP).
+5. Look at every image before committing it, and uninstall the demo app.
+
 ## Rules that matter
 
 - **Never commit or log secrets.** No channel secrets, reply addresses (they contain a token), OAuth tokens, real phone numbers, keystores, or `*.local.properties`. Logs show contact names and the last four digits only. Tests use fake numbers (`1555…`) and fake tokens.

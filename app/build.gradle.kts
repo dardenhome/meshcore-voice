@@ -2,6 +2,10 @@ plugins {
     id("com.android.application")
 }
 
+// `./gradlew :app:installDebug -Pdemo` builds a separate demo app (com.meshcore.voice.demo) that uses a
+// simulated radio and fake Gmail, so the screens can be run and photographed without touching real data.
+val demo = providers.gradleProperty("demo").isPresent
+
 android {
     namespace = "com.meshcore.voice"
     compileSdk = 36
@@ -12,9 +16,13 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("boolean", "DEMO", demo.toString())
     }
 
     buildTypes {
+        debug {
+            if (demo) applicationIdSuffix = ".demo"
+        }
         release {
             // Personal-use build: signed with the debug key so it matches the SHA-1 registered
             // with the Google OAuth client. A different key needs its own OAuth client.
