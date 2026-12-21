@@ -1,0 +1,20 @@
+# Secrets and machine-specific files. Never commit these.
+local.properties
+harness/harness.local.properties
+harness/secrets/
+*.keystore
+*.jks
+*.pem
+*.p12
+google-services.json
+.env
+
+# Build output and tooling
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+.cxx/
+captures/
+.DS_Store
