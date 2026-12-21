@@ -77,11 +77,19 @@ class SettingsActivity : Activity() {
         col.addView(Button(this).apply { text = "Add contact"; setOnClickListener { editContact(null) } })
         col.addView(hint("A contact's reply address comes from a text Gmail already received from them (see README)."))
 
-        col.addView(Button(this).apply {
-            text = "Save"
-            setOnClickListener { save() }
-        })
-        setContentView(ScrollView(this).apply { addView(col) })
+        // The Save button sits below the scrolling area, so it stays visible however many contacts there are.
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(ScrollView(this@SettingsActivity).apply { addView(col) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(Button(this@SettingsActivity).apply {
+                text = "Save"
+                setOnClickListener { save() }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { setMargins(pad, dp(4), pad, dp(8)) })
+        }
+        setContentView(root)
+        root.fitSystemBars()
         renderContacts()
     }
 

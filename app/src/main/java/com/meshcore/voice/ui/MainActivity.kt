@@ -43,7 +43,7 @@ class MainActivity : Activity() {
         status = TextView(this).apply { textSize = 15f; typeface = android.graphics.Typeface.MONOSPACE }
         toggle = Button(this).apply { setOnClickListener { toggleBridge() } }
         signIn = Button(this).apply { setOnClickListener { onSignInButton() } }
-        setContentView(LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
             addView(TextView(this@MainActivity).apply { text = "MeshCore Voice"; textSize = 24f })
@@ -51,7 +51,9 @@ class MainActivity : Activity() {
             addView(signIn)
             addView(Button(this@MainActivity).apply { text = "Settings"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } })
             addView(status)
-        })
+        }
+        setContentView(root)
+        root.fitSystemBars()
         // Debug builds: `adb shell am start -n com.meshcore.voice/.ui.MainActivity --ez autostart true`
         if (BuildConfig.DEBUG && intent.getBooleanExtra("autostart", false)) {
             startForegroundService(Intent(this, BridgeService::class.java))
